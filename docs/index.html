@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>html,body{margin:0} @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact} .copy{display:none} section.step{break-inside:avoid-page}}</style>
+<style>html,body{margin:0} [hidden]{display:none!important} @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact} .copy{display:none} section.step{break-inside:avoid-page}}</style>
 <title>MSA キッティング手順</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700&display=swap">
 <style>
-  /* layout: 1 列・本文 720px・各ステップ = 説明 + Windows 画面の模型（白いウィンドウ／黒いターミナル） */
+  /* layout: 1 列・本文 720px・上部で機種（Dell ①② / Lenovo ①② / MacBook）を選ぶと、その機種の手順だけが表示される */
   :root {
     --bg: #f3f5f8;
     --surface: #ffffff;
@@ -63,10 +63,12 @@
   .hero { padding-block: 28px 18px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
   .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; color: var(--muted); font-size: 14px; }
-  .pcbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+  .pcbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
   .pcbtn { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
   .pcbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .prog { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
+  .unitlabel { margin-top: 10px; font-size: 14px; }
+  .unitlabel b { color: var(--accent); }
 
   /* step index */
   .index { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 12px; margin-bottom: 8px; }
@@ -75,7 +77,7 @@
 
   /* steps */
   section.step { margin-block: 28px; padding-block: 22px; border-top: 1px solid var(--line); }
-  .num { flex: none; width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 15px; font-family: var(--font-mono); }
+  .num { flex: none; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 14px; font-family: var(--font-mono); }
   section.is-done .num { background: var(--ok); }
   section.is-done h2 { color: var(--muted); }
   .time { font-size: 13px; color: var(--muted); margin-left: auto; white-space: nowrap; }
@@ -97,13 +99,18 @@
   details { margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
   summary { cursor: pointer; padding: 10px 14px; font-weight: 500; }
   details > div { padding: 0 14px 14px; }
+  .pill { display: inline-block; font-size: 11.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-left: 8px; vertical-align: middle; font-family: var(--font-body); font-weight: 500; }
 
-  /* 画面の模型 = 常に Windows の見た目（白い窓・黒い端末）。テーマで変えない */
+  /* 画面の模型 = 常に実機の見た目（白い窓・黒い端末）。テーマで変えない */
   .shot { margin: 14px 0 6px; }
   .shot .cap { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .win { background: #ffffff; color: #1b1b1b; border: 1px solid #c6cbd3; border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.14); overflow: hidden; font-size: 14px; line-height: 1.5; max-width: 100%; }
   .win-title { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #f0f0f0; border-bottom: 1px solid #e0e0e0; font-size: 12px; color: #444; }
   .win-title .ctl { margin-left: auto; letter-spacing: 10px; color: #555; font-family: var(--font-mono); }
+  .win.mac .win-title { background: #e9e9ea; }
+  .lights { display: inline-flex; gap: 6px; margin-right: 6px; }
+  .lights i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
   .win-body { padding: 18px 20px; }
   .win h4 { margin: 0 0 4px; font-size: 18px; font-weight: 600; font-family: var(--font-body); color: #1b1b1b; }
   .win .sub { color: #555; font-size: 13px; margin: 0 0 12px; }
@@ -121,6 +128,7 @@
   .btn-win.sec { background: #fff; color: #1b1b1b; border: 1px solid #adadad; }
   .hl { outline: 3px solid var(--mark); outline-offset: 3px; border-radius: 6px; position: relative; }
   .call { position: absolute; top: -13px; left: -13px; width: 26px; height: 26px; border-radius: 50%; background: var(--mark); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; font-family: var(--font-mono); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .lnk .call { left: auto; right: -34px; top: -4px; }
   .menu { list-style: none; margin: 0; padding: 6px; background: #f9f9f9; border: 1px solid #c6cbd3; border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.14); width: 260px; max-width: 100%; font-size: 13.5px; color: #1b1b1b; }
   .menu li { padding: 6px 12px; border-radius: 4px; }
   .menu li.sep { border-top: 1px solid #e0e0e0; padding: 0; margin: 4px 0; }
@@ -136,6 +144,8 @@
   .popmenu { list-style: none; margin: 6px 0 0 auto; padding: 4px; width: 160px; background: #fff; border: 1px solid #c6cbd3; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 13px; color: #1b1b1b; }
   .popmenu li { padding: 6px 10px; border-radius: 4px; }
   .popmenu li.hl { background: #e5f1fb; }
+  .macrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #cfcfcf; border-radius: 6px; background: #fff; font-size: 13.5px; margin: 8px 0; }
+  .macrow .sel { border: 1px solid #b5b5b5; border-radius: 5px; padding: 2px 8px; background: linear-gradient(#fff, #f2f2f2); font-size: 13px; }
 
   /* command box */
   .cmdbox { position: relative; margin: 12px 0; }
@@ -154,7 +164,6 @@
     .win-body { padding: 14px; }
     .term { font-size: 11.5px; }
   }
-  .lnk .call { left: auto; right: -34px; top: -4px; }
 </style>
 </head>
 <body>
@@ -164,30 +173,39 @@
     <div class="eyebrow">MSA 社内 IT</div>
     <h1>新しい PC のキッティング手順</h1>
     <div class="meta">
-      <span>対象: Dell ノート 2 台（Core i5-1334U / Windows 11 Pro）</span>
-      <span>所要: 1 台 40〜70 分</span>
+      <span>対象: 5 台（Dell ×2 / Lenovo ×2 / MacBook Air ×1）</span>
+      <span>所要: Windows 1 台 40〜70 分、Mac 40 分</span>
       <span>作業する人: 仁科さん</span>
-      <span>必要スキル: コピーと貼り付けができれば OK</span>
     </div>
     <div class="pcbar">
       <span class="small muted">いま作業中の PC:</span>
-      <button class="pcbtn" data-pc="1" id="pc1" aria-pressed="true">1 台目</button>
-      <button class="pcbtn" data-pc="2" id="pc2" aria-pressed="false">2 台目</button>
-      <span class="prog">完了 <span id="prog">0 / 8</span></span>
+      <button class="pcbtn" data-unit="d1" id="u-d1" aria-pressed="true">Dell ①</button>
+      <button class="pcbtn" data-unit="d2" id="u-d2" aria-pressed="false">Dell ②</button>
+      <button class="pcbtn" data-unit="l1" id="u-l1" aria-pressed="false">Lenovo ①</button>
+      <button class="pcbtn" data-unit="l2" id="u-l2" aria-pressed="false">Lenovo ②</button>
+      <button class="pcbtn" data-unit="m1" id="u-m1" aria-pressed="false">MacBook</button>
+      <span class="prog">完了 <span id="prog">0 / 0</span></span>
     </div>
-    <p class="small muted">チェックはこのブラウザだけに記憶されます。スマホでこのページを開いて、PC を操作しながら進めてください。</p>
+    <p class="unitlabel">表示中の手順: <b id="unitlabel">Dell ①（Windows 11 Pro）</b> <span class="small muted">— 上のボタンで切り替えると、その機種の手順だけが表示され、チェックも機種ごとに記憶されます。</span></p>
+    <p class="small muted">おすすめの順番: Dell ① → Dell ②（前回と同じ手順）→ Lenovo ① → Lenovo ②（初期設定の一部だけ違う）→ MacBook（別の手順）。スマホでこのページを開いて、PC を操作しながら進めてください。</p>
   </header>
 
   <nav class="index" aria-label="手順の目次">
     <a href="#step0">0. 用意するもの</a>
-    <a href="#step1">1. 初期設定</a>
-    <a href="#step2">2. ターミナルを開く</a>
-    <a href="#step3">3. コマンドを貼る</a>
-    <a href="#step4">4. 入力</a>
-    <a href="#step5">5. 完了確認</a>
-    <a href="#step6">6. 仕上げ</a>
-    <a href="#step7">7. 台帳</a>
-    <a href="#fail">失敗したとき</a>
+    <a data-for="win-pro win-home" href="#step1">1. 初期設定</a>
+    <a data-for="win-pro win-home" href="#step2">2. ターミナルを開く</a>
+    <a data-for="win-pro win-home" href="#step3">3. コマンドを貼る</a>
+    <a data-for="win-pro win-home" href="#step4">4. 入力</a>
+    <a data-for="win-pro win-home" href="#step5">5. 完了確認</a>
+    <a data-for="win-pro win-home" href="#step6">6. 仕上げ</a>
+    <a data-for="win-pro win-home" href="#step7">7. 台帳</a>
+    <a data-for="win-pro win-home" href="#fail">失敗したとき</a>
+    <a data-for="mac" href="#mac1">M1. 初期設定</a>
+    <a data-for="mac" href="#mac2">M2. 証明書</a>
+    <a data-for="mac" href="#mac3">M3. アプリ</a>
+    <a data-for="mac" href="#mac4">M4. 設定と更新</a>
+    <a data-for="mac" href="#mac5">M5. 連絡</a>
+    <a data-for="mac" href="#macfail">困ったとき</a>
   </nav>
 
   <!-- 0 -->
@@ -196,77 +214,128 @@
     <div class="tablewrap">
     <table>
       <tr><th>もの</th><th>どこから</th></tr>
-      <tr><td>社内 Wi-Fi の名前（SSID）とパスワード</td><td>岡島さん</td></tr>
-      <tr><td><code>Fortinet_CA_SSL.cer</code>（社内ネットワーク用の証明書ファイル）</td><td>hide さんから Chatwork で受け取り、新しい PC のデスクトップに保存</td></tr>
-      <tr><td>端末番号（例: <code>MSA-PC-043</code>）</td><td>hide さんから受け取る（台帳の次の番号・2 台分）</td></tr>
+      <tr><td>端末番号（例: <code>MSA-PC-078</code>）</td><td>hide さんから受け取る（5 台分。どの番号をどの機種に使うかも指定あり）</td></tr>
       <tr><td>利用者の名前</td><td>その PC を使う人</td></tr>
-      <tr><td>ローカルアカウント名とパスワード</td><td>岡島さんの規約どおり</td></tr>
+      <tr><td>社内 Wi-Fi の名前（SSID）とパスワード</td><td>岡島さん</td></tr>
+      <tr><td><code>Fortinet_CA_SSL.cer</code>（社内ネットワーク用の証明書ファイル）</td><td>hide さんから Chatwork で受け取る。Windows: 新しい PC のデスクトップに保存／Mac: USB メモリか AirDrop で運ぶ（M2 参照）</td></tr>
+      <tr data-for="win-pro win-home"><td>ローカルアカウント名とパスワード</td><td>岡島さんの規約どおり</td></tr>
+      <tr data-for="mac"><td>Mac のアカウント名とパスワード</td><td>岡島さんの規約どおり（Windows と同じ規約）</td></tr>
+      <tr data-for="win-home"><td>（予備）Microsoft アカウント</td><td>Lenovo で「方法 A」が効かなかったときだけ、hide さんに連絡して受け取る</td></tr>
       <tr><td>このページを見る端末（スマホ推奨）</td><td>手元</td></tr>
     </table>
     </div>
     <div class="done-row"><input type="checkbox" class="done" id="done-step0" data-step="0"><label for="done-step0">準備できた</label></div>
   </section>
 
-  <!-- 1 -->
-  <section class="step" id="step1">
+  <!-- 1 (Windows) -->
+  <section class="step" id="step1" data-for="win-pro win-home">
     <h2><span class="num">1</span>電源を入れて初期設定<span class="time">15〜20 分</span></h2>
-    <p>箱から出して電源を入れると Windows の初期設定が始まります。ほとんどは「次へ」を押すだけです。<b>大事なのは 6〜8 番</b>。ここで Microsoft アカウントを作らずに会社用のローカルアカウントを作ります。</p>
+    <p>箱から出して電源を入れると Windows の初期設定が始まります。ほとんどは「次へ」を押すだけです。<b>大事なのは、Microsoft アカウントを作らずに会社用のローカルアカウントを作る</b>ところ。Dell（Pro）と Lenovo（Home）では、そこだけ画面が違います。</p>
     <ol class="flow">
       <li><b>国または地域</b>: 日本 → はい</li>
       <li><b>キーボード レイアウト</b>: Microsoft IME → はい。「2 つ目のレイアウトを追加しますか？」は <b>スキップ</b></li>
       <li><b>ネットワークに接続</b>: 社内 Wi-Fi を選んでパスワード → 次へ（更新の確認で数分待つことがあります）</li>
       <li><b>ライセンス契約</b> → 同意</li>
-      <li><b>デバイスに名前を付けましょう</b>: 端末番号（例 <code>MSA-PC-043</code>）→ 次へ（一度再起動します）</li>
-      <li><b>このデバイスをどのように設定しますか？</b> → <b>「職場または学校用に設定する」</b> → 次へ ↓画面 A</li>
-      <li>サインイン画面の入力欄の下にある小さい文字 <b>「代わりにドメインに参加する」</b> をクリック ↓画面 B</li>
-      <li><b>このデバイスを使うのはだれですか？</b> → ローカルアカウント名 → パスワード → 秘密の質問 3 つ ↓画面 C</li>
+      <li><b>デバイスに名前を付けましょう</b>: 端末番号（例 <code>MSA-PC-078</code>）→ 次へ（一度再起動します）</li>
+    </ol>
+
+    <div data-for="win-pro">
+      <h3>Dell（Windows 11 Pro）の 6〜8 番</h3>
+      <ol class="flow" start="6">
+        <li><b>このデバイスをどのように設定しますか？</b> → <b>「職場または学校用に設定する」</b> → 次へ ↓画面 A</li>
+        <li>サインイン画面の入力欄の下にある小さい文字 <b>「代わりにドメインに参加する」</b> をクリック ↓画面 B</li>
+        <li><b>このデバイスを使うのはだれですか？</b> → ローカルアカウント名 → パスワード → 秘密の質問 3 つ ↓画面 C</li>
+      </ol>
+      <div class="shot">
+        <div class="win">
+          <div class="win-title">Windows セットアップ<span class="ctl">—☐✕</span></div>
+          <div class="win-body">
+            <h4>このデバイスをどのように設定しますか？</h4>
+            <p class="sub">用途に合わせて設定内容が変わります。</p>
+            <div class="opt"><span class="radio"></span><div><b>個人用に設定</b><span>自分用の PC として設定します</span></div></div>
+            <div class="opt sel hl"><span class="call">A</span><span class="radio"></span><div><b>職場または学校用に設定する</b><span>組織のリソースにアクセスできます</span></div></div>
+            <div class="btnrow"><span class="btn-win">次へ</span></div>
+          </div>
+        </div>
+        <div class="cap">画面 A: 下の「職場または学校用に設定する」を選んで「次へ」</div>
+      </div>
+      <div class="shot">
+        <div class="win">
+          <div class="win-title">Windows セットアップ<span class="ctl">—☐✕</span></div>
+          <div class="win-body">
+            <h4>職場または学校向けに設定しましょう</h4>
+            <p class="sub">組織のアカウントでサインインします。</p>
+            <div class="field">someone@example.com</div>
+            <div class="links">
+              <span class="lnk">サインイン オプション</span>
+              <span class="lnk hl"><span class="call">B</span>代わりにドメインに参加する</span>
+            </div>
+            <div class="btnrow"><span class="btn-win sec">戻る</span><span class="btn-win">次へ</span></div>
+          </div>
+        </div>
+        <div class="cap">画面 B: メールアドレスは入力しない。下の小さい文字「代わりにドメインに参加する」をクリック</div>
+      </div>
+      <div class="shot">
+        <div class="win">
+          <div class="win-title">Windows セットアップ<span class="ctl">—☐✕</span></div>
+          <div class="win-body">
+            <h4>このデバイスを使うのはだれですか？</h4>
+            <p class="sub">この名前でサインインします。</p>
+            <div class="field active hl"><span class="call">C</span>msa-user</div>
+            <div class="btnrow"><span class="btn-win">次へ</span></div>
+          </div>
+        </div>
+        <div class="cap">画面 C: 岡島さんの規約どおりのアカウント名を入力。次の画面でパスワードと秘密の質問</div>
+      </div>
+      <div class="note ok">PC によっては画面 A・B が出ないまま、名前の入力に進むことがあります（前回の Dell がそうでした）。<b>Microsoft アカウント（メールアドレス）を聞かれずに、名前とパスワードを入れてデスクトップまで進めたなら、そのまま OK</b> です。</div>
+      <details>
+        <summary>「代わりにドメインに参加する」が画面 B に無いとき</summary>
+        <div>
+          <p><b>方法 A（まずこれ）</b>: 画面 A のところでキーボードの <kbd>Shift</kbd> + <kbd>F10</kbd> を同時に押すと黒い画面が出ます。そこに <code>start ms-cxh:localonly</code> と打って <kbd>Enter</kbd>。画面 C と同じ「だれが使いますか」が出るので、同じように入力します。</p>
+          <p><b>方法 B</b>: 方法 A で何も起きなければ、電源ボタン長押しで切り、<b>Wi-Fi につながずに</b>手順 3 まで進め、「インターネットに接続していません」→「制限された設定で続行」を選ぶとローカルアカウントを作れます。</p>
+          <p><b>方法 C</b>: どうしても無理なら hide さんに連絡。予備の Microsoft アカウントで進め、あとで「設定 → アカウント → ユーザーの情報 → ローカル アカウントでのサインインに切り替える」で戻します。</p>
+        </div>
+      </details>
+    </div>
+
+    <div data-for="win-home">
+      <h3>Lenovo（Windows 11 Home）の 6〜8 番</h3>
+      <p>Home には「職場または学校用に設定する」が<b>ありません</b>。代わりに、Microsoft アカウントの<b>サインイン画面（メールアドレスを聞かれる画面）</b>が出たところで次をします。</p>
+      <ol class="flow" start="6">
+        <li>サインイン画面が出たら <b>何も入力せず</b>、キーボードの <kbd>Shift</kbd> + <kbd>F10</kbd> を同時に押す → 黒い画面が出る ↓画面 L1</li>
+        <li>黒い画面に <code>start ms-cxh:localonly</code> と打って <kbd>Enter</kbd>（半角・小文字）</li>
+        <li><b>このデバイスを使うのはだれですか？</b> が出る → ローカルアカウント名 → パスワード → 秘密の質問 3 つ ↓画面 C</li>
+      </ol>
+      <div class="shot">
+        <div class="term"><span class="w">C:\Windows\System32&gt;</span> start ms-cxh:localonly<span class="cur"> </span></div>
+        <div class="cap">画面 L1: Shift + F10 で出る黒い画面。半角で入力して Enter。黒い画面は閉じずにそのままで OK</div>
+      </div>
+      <div class="shot">
+        <div class="win">
+          <div class="win-title">Windows セットアップ<span class="ctl">—☐✕</span></div>
+          <div class="win-body">
+            <h4>このデバイスを使うのはだれですか？</h4>
+            <p class="sub">この名前でサインインします。</p>
+            <div class="field active hl"><span class="call">C</span>msa-user</div>
+            <div class="btnrow"><span class="btn-win">次へ</span></div>
+          </div>
+        </div>
+        <div class="cap">画面 C: 岡島さんの規約どおりのアカウント名を入力。次の画面でパスワードと秘密の質問</div>
+      </div>
+      <div class="note">「だれが使いますか」の窓が後ろに隠れて見えないことがあります。出てこないときは <kbd>Alt</kbd> + <kbd>Tab</kbd> で切り替えてください。</div>
+      <details>
+        <summary>方法 A（Shift + F10）で何も起きないとき</summary>
+        <div>
+          <p><b>方法 B</b>: 電源ボタン長押しで切り、<b>Wi-Fi につながずに</b>手順 3 まで進め、「インターネットに接続していません」→「制限された設定で続行」を選ぶとローカルアカウントを作れます。そのあと Wi-Fi につないでください。</p>
+          <p><b>方法 C</b>: hide さんに連絡して<b>予備の Microsoft アカウント</b>を受け取り、それでサインインして先へ進みます。デスクトップが出たら「設定 → アカウント → ユーザーの情報 → <b>ローカル アカウントでのサインインに切り替える</b>」で会社用のローカルアカウント（岡島さんの規約どおりの名前・パスワード）に戻します。</p>
+        </div>
+      </details>
+    </div>
+
+    <ol class="flow" start="9">
       <li><b>プライバシー設定</b>: すべて「いいえ」→ 同意</li>
       <li>壁紙（デスクトップ）が出たら完了</li>
     </ol>
-
-    <div class="shot">
-      <div class="win">
-        <div class="win-title">Windows セットアップ<span class="ctl">—☐✕</span></div>
-        <div class="win-body">
-          <h4>このデバイスをどのように設定しますか？</h4>
-          <p class="sub">用途に合わせて設定内容が変わります。</p>
-          <div class="opt"><span class="radio"></span><div><b>個人用に設定</b><span>自分用の PC として設定します</span></div></div>
-          <div class="opt sel hl"><span class="call">A</span><span class="radio"></span><div><b>職場または学校用に設定する</b><span>組織のリソースにアクセスできます</span></div></div>
-          <div class="btnrow"><span class="btn-win">次へ</span></div>
-        </div>
-      </div>
-      <div class="cap">画面 A: 下の「職場または学校用に設定する」を選んで「次へ」</div>
-    </div>
-
-    <div class="shot">
-      <div class="win">
-        <div class="win-title">Windows セットアップ<span class="ctl">—☐✕</span></div>
-        <div class="win-body">
-          <h4>職場または学校向けに設定しましょう</h4>
-          <p class="sub">組織のアカウントでサインインします。</p>
-          <div class="field">someone@example.com</div>
-          <div class="links">
-            <span class="lnk">サインイン オプション</span>
-            <span class="lnk hl"><span class="call">B</span>代わりにドメインに参加する</span>
-          </div>
-          <div class="btnrow"><span class="btn-win sec">戻る</span><span class="btn-win">次へ</span></div>
-        </div>
-      </div>
-      <div class="cap">画面 B: メールアドレスは入力しない。下の小さい文字「代わりにドメインに参加する」をクリック</div>
-    </div>
-
-    <div class="shot">
-      <div class="win">
-        <div class="win-title">Windows セットアップ<span class="ctl">—☐✕</span></div>
-        <div class="win-body">
-          <h4>このデバイスを使うのはだれですか？</h4>
-          <p class="sub">この名前でサインインします。</p>
-          <div class="field active hl"><span class="call">C</span>msa-user</div>
-          <div class="btnrow"><span class="btn-win">次へ</span></div>
-        </div>
-      </div>
-      <div class="cap">画面 C: 岡島さんの規約どおりのアカウント名を入力。次の画面でパスワードと秘密の質問</div>
-    </div>
 
     <h3>1-b. 社内ネットワーク用の証明書を入れる（必須）</h3>
     <p>社内 Wi-Fi は通信を検査するしくみ（FortiGate）が入っているため、hide さんから渡される <b><code>Fortinet_CA_SSL.cer</code></b> を入れないと Edge で Web が開かず、この先のダウンロードも失敗します。デスクトップに保存してから、次の順にクリックします。</p>
@@ -289,25 +358,11 @@
       </div>
       <div class="cap">画面 1b: 「信頼されたルート証明機関」を選ぶのがポイント。証明書の名前は FGT60FTK21097233 と表示されます</div>
     </div>
-    <div class="note ok">PC によっては画面 A・B（個人用／職場または学校用、ドメインに参加）が出ないまま、名前の入力に進むことがあります。<b>Microsoft アカウント（メールアドレス）を聞かれずに、名前とパスワードを入れてデスクトップまで進めたなら、そのまま OK</b> です。</div>
-    <details>
-      <summary>「代わりにドメインに参加する」が画面 B に無いとき</summary>
-      <div>
-        <p>新しい Windows では消えていることがあります。上から順に試してください。</p>
-        <p><b>方法 A（まずこれ）</b>: 画面 A のところでキーボードの <kbd>Shift</kbd> + <kbd>F10</kbd> を同時に押すと黒い画面が出ます。そこに <code>start ms-cxh:localonly</code> と打って <kbd>Enter</kbd>。画面 C と同じ「だれが使いますか」が出るので、同じように入力します。</p>
-        <div class="shot">
-          <div class="term"><span class="w">C:\Windows\System32&gt;</span> start ms-cxh:localonly<span class="cur"> </span></div>
-          <div class="cap">Shift + F10 で出る黒い画面。半角で入力して Enter</div>
-        </div>
-        <p><b>方法 B</b>: 方法 A で何も起きなければ、電源ボタン長押しで切り、<b>Wi-Fi につながずに</b>手順 3 まで進め、「インターネットに接続していません」→「制限された設定で続行」を選ぶとローカルアカウントを作れます。</p>
-        <p><b>方法 C</b>: どうしても無理なら hide さんに連絡。hide さんの Microsoft アカウントで進め、あとで「設定 → アカウント → ユーザーの情報 → ローカル アカウントでのサインインに切り替える」で戻します。</p>
-      </div>
-    </details>
-    <div class="done-row"><input type="checkbox" class="done" id="done-step1" data-step="1"><label for="done-step1">デスクトップが表示された</label></div>
+    <div class="done-row"><input type="checkbox" class="done" id="done-step1" data-step="1"><label for="done-step1">デスクトップが表示され、証明書を入れて Edge で Web が開いた</label></div>
   </section>
 
   <!-- 2 -->
-  <section class="step" id="step2">
+  <section class="step" id="step2" data-for="win-pro win-home">
     <h2><span class="num">2</span>ターミナル（管理者）を開く<span class="time">1 分</span></h2>
     <ol class="flow">
       <li>キーボードの <kbd>Win</kbd>（田のマーク）を押しながら <kbd>X</kbd> を押す</li>
@@ -354,7 +409,7 @@
   </section>
 
   <!-- 3 -->
-  <section class="step" id="step3">
+  <section class="step" id="step3" data-for="win-pro win-home">
     <h2><span class="num">3</span>コマンドを貼り付けて Enter<span class="time">1 分 + 待ち 5〜30 分</span></h2>
     <p>下の 1 行をコピーして、黒い画面の中で <b>右クリック</b>（それだけで貼り付けになります）→ <kbd>Enter</kbd>。貼った直後に端末番号などを聞かれるので、席を離れずに <a href="#step4">ステップ 4</a> の入力まで済ませてください。そのあとは 5〜30 分放置で OK です。</p>
     <div class="cmdbox">
@@ -375,7 +430,6 @@
 <span class="m">╔══════════════════════════════════════════╗
 ║   MSA キッティング Phase 1 セットアップ   ║
 ╚══════════════════════════════════════════╝</span>
-<span class="d">ログ保存先: C:\msa-kitting-logs\setup-20261027-101530.log</span>
 
 <span class="c">▶ 端末資産登録</span>
 <span class="d">────────────────────────────────────────────</span>
@@ -390,13 +444,13 @@
   </section>
 
   <!-- 4 -->
-  <section class="step" id="step4">
+  <section class="step" id="step4" data-for="win-pro win-home">
     <h2><span class="num">4</span>聞かれたら入力<span class="time">2 分</span></h2>
     <p>コマンドを貼った直後に、4 つ聞かれます。入力して <kbd>Enter</kbd>。分からない項目は何も打たずに <kbd>Enter</kbd> で飛ばせます。4 つ答えると Windows の設定とアプリのインストールが自動で流れます（5〜30 分、席を離れて OK）。</p>
     <div class="tablewrap">
     <table>
       <tr><th>聞かれること</th><th>入力例</th><th>メモ</th></tr>
-      <tr><td>端末番号</td><td><code>MSA-PC-043</code></td><td>台帳で採番した番号（必須）</td></tr>
+      <tr><td>端末番号</td><td><code>MSA-PC-078</code></td><td>hide さんから受け取った番号（必須）</td></tr>
       <tr><td>利用者名</td><td><code>三浦 英直</code></td><td>この PC を使う人（必須）</td></tr>
       <tr><td>部署</td><td><code>営業部</code></td><td>分からなければ Enter</td></tr>
       <tr><td>設置場所</td><td><code>本社2F</code></td><td>分からなければ Enter</td></tr>
@@ -409,7 +463,7 @@
 <span class="c">─── 端末資産登録 ───</span>
 <span class="d">端末番号と利用者名を入力してください（分からない項目は Enter で飛ばせます）</span>
 
-端末番号 (例: MSA-PC-042): <span class="w">MSA-PC-043</span><span class="cur"> </span>
+端末番号 (例: MSA-PC-042): <span class="w">MSA-PC-078</span><span class="cur"> </span>
 利用者名 (例: 三浦 英直):
 部署 (空欄可):
 設置場所 (空欄可、例: 本社2F): </div>
@@ -419,12 +473,11 @@
   </section>
 
   <!-- 5 -->
-  <section class="step" id="step5">
+  <section class="step" id="step5" data-for="win-pro win-home">
     <h2><span class="num">5</span>完了画面を確認<span class="time">1 分</span></h2>
     <p>最後に <b>緑の枠で「キッティング Phase 1 完了」</b> と出れば成功です。そのすぐ下に「残りの手作業」が 3 つ表示されます（次のステップ）。</p>
     <div class="shot">
-      <div class="term">  <span class="g">[OK] Dell Command | Update インストール完了</span>
-<span class="g">[OK] アプリ一括インストール (winget) 完了</span>
+      <div class="term"><span class="g">[OK] アプリ一括インストール (winget) 完了</span>
 
 <span class="g">════════════════════════════════════════════
   ✅ キッティング Phase 1 完了
@@ -435,20 +488,23 @@
   2. 上の画面に「McAfee が残っています」と出ていたら、設定 → アプリ → インストールされているアプリ から McAfee を削除
   3. 設定 → Windows Update → 更新プログラムのチェック → すべて適用して再起動</span>
 
-<span class="d">ログ全文: C:\msa-kitting-logs\setup-20261027-101530.log</span>
 <span class="g">RESULT: SUCCESS</span></div>
-      <div class="cap">画面 H: 緑の枠と「RESULT: SUCCESS」が出れば OK。赤い枠が出たら「失敗したとき」へ</div>
+      <div class="cap">画面 H: 緑の枠と「RESULT: SUCCESS」が出れば OK（Lenovo では 1 行目が「Lenovo Vantage」になります）。赤い枠が出たら「失敗したとき」へ</div>
     </div>
     <div class="done-row"><input type="checkbox" class="done" id="done-step5" data-step="5"><label for="done-step5">緑の「完了」が出た</label></div>
   </section>
 
   <!-- 6 -->
-  <section class="step" id="step6">
+  <section class="step" id="step6" data-for="win-pro win-home">
     <h2><span class="num">6</span>仕上げの手作業<span class="time">3 つ・各 5 分</span></h2>
     <div class="cards">
-      <div class="card">
+      <div class="card" data-for="win-pro">
         <h3>① Dell Command | Update</h3>
         <p>スタートメニューで「Dell Command」と検索して開く → <b>確認</b> → 見つかった更新を<b>すべてインストール</b>。再起動を求められたら再起動。</p>
+      </div>
+      <div class="card" data-for="win-home">
+        <h3>① Lenovo Vantage</h3>
+        <p>スタートメニューで「Vantage」と検索して開く → <b>デバイス</b> → <b>システム更新</b> → <b>更新の確認</b> → 見つかった更新を<b>すべてインストール</b>。再起動を求められたら再起動。</p>
       </div>
       <div class="card">
         <h3>② McAfee の削除</h3>
@@ -482,16 +538,16 @@
   </section>
 
   <!-- 7 -->
-  <section class="step" id="step7">
+  <section class="step" id="step7" data-for="win-pro win-home">
     <h2><span class="num">7</span>台帳に記録して連絡<span class="time">5 分</span></h2>
     <p>端末情報（シリアル番号・型番・OS など）が <code>C:\msa-kitting-logs\assets-日付.csv</code> に保存されています。メモ帳で開いて、内容を PC 台帳（Excel / スプレッドシート）にコピーしてください。</p>
-    <p>そのあと hide さんに Chatwork で <b>「キッティング完了しました」</b> と連絡。メール・VPN・共有フォルダ・プリンタは別途設定します。</p>
-    <div class="note ok">2 台目も同じ手順です。ページ上部で「2 台目」に切り替えるとチェックが別に記憶されます。</div>
+    <p>そのあと hide さんに Chatwork で <b>「（端末番号）キッティング完了しました」</b> と連絡。メール・VPN・共有フォルダ・プリンタは別途設定します。</p>
+    <div class="note ok">次の PC は、ページ上部のボタンで切り替えてから進めてください。チェックは機種ごとに別に記憶されます。</div>
     <div class="done-row"><input type="checkbox" class="done" id="done-step7" data-step="7"><label for="done-step7">台帳に記録して連絡した</label></div>
   </section>
 
-  <!-- fail -->
-  <section class="step" id="fail">
+  <!-- fail (Windows) -->
+  <section class="step" id="fail" data-for="win-pro win-home">
     <h2><span class="num" style="background:var(--bad)">!</span>失敗したとき</h2>
     <div class="note ok"><b>まず試すこと</b>: ウィンドウはそのままで、同じコマンドをもう一度貼って <kbd>Enter</kbd>。これで直ることが多いです（終わった作業は自動で飛ばします）。</div>
     <div class="note bad"><b>赤い文字が大量に出て、その中に「ParserError」「CmdletBinding」「param」が見える</b>: 配布サーバーの古いファイルを掴んでいます。<b>5 分待ってから</b>同じコマンドをもう一度。2 回目も同じなら下の手順で hide さんに送ってください。</div>
@@ -504,7 +560,7 @@
 ════════════════════════════════════════════</span>
 
 <span class="y">【次のアクション】
-  1. ログファイルをメモ帳で開く: C:\msa-kitting-logs\setup-20261027-101530.log
+  1. ログファイルをメモ帳で開く: C:\msa-kitting-logs\setup-日付.log
   2. Ctrl + A → Ctrl + C で全文コピー
   3. hide さんに Chatwork で送る（「MSA キッティングで失敗しました」と添えて）
   4. 返ってきた指示どおりにコマンドを貼る（同じコマンドの再実行で続きから進みます）</span>
@@ -531,10 +587,122 @@
       <tr><td>管理者権限が必要です</td><td>「(管理者)」でないターミナルで実行した。<a href="#step2">ステップ 2</a> からやり直し</td></tr>
       <tr><td>貼った直後に赤い文字がたくさん。「iex : 発生場所 行:24」「予期しない属性 'CmdletBinding'」</td><td>配布サーバーの古いファイルを受け取った。5 分待って同じコマンドを再実行。2 回目も同じなら hide さんに画面の写真を送る</td></tr>
       <tr><td>「サーバー証明書が、予期された値のいずれにも一致しませんでした」(0x8a15005e)、「ソースの検索中に失敗しました: msstore」</td><td>社内ネットワークのセキュリティ（FortiGate）と Microsoft Store の相性問題。スクリプト側で対応済みなので、同じコマンドをもう一度実行する</td></tr>
-      <tr><td>ダウンロードに失敗しました</td><td>Wi-Fi が切れている。Edge で https://github.com が開けるか確認</td></tr>
+      <tr><td>ダウンロードに失敗しました</td><td>Wi-Fi が切れているか、1-b の証明書が入っていない。Edge で https://github.com が開けるか確認</td></tr>
       <tr><td>winget が使えません</td><td>Microsoft Store を開いて「アプリ インストーラー」を更新 → 同じコマンドを再実行</td></tr>
       <tr><td>日本語が「????」や記号になる</td><td>動作には影響なし。hide さんに「文字化けしている」と伝える</td></tr>
       <tr><td>途中で勝手に再起動した</td><td>正常。再起動後に<a href="#step2">ステップ 2</a>から同じコマンドを貼る</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- ===== Mac ===== -->
+  <section class="step" id="mac1" data-for="mac">
+    <h2><span class="num">M1</span>電源を入れて初期設定<span class="time">15 分</span></h2>
+    <p>MacBook は Windows 用のコマンドが使えないので、<b>すべて手でクリック</b>して進めます（全部で 40 分ほど）。初期設定の画面（設定アシスタント）は次の順です。</p>
+    <ol class="flow">
+      <li><b>言語</b>: 日本語 → <b>国または地域</b>: 日本 → 続ける</li>
+      <li><b>アクセシビリティ</b>: 今はしない</li>
+      <li><b>Wi-Fi ネットワーク</b>: 社内 Wi-Fi を選んでパスワード → 続ける</li>
+      <li><b>データとプライバシー</b> → 続ける</li>
+      <li><b>移行アシスタント</b>（別の Mac や Windows から転送）: <b>今はしない</b></li>
+      <li><b>Apple アカウントでサインイン</b>: <b>「後で設定」</b> → 「スキップ」 ↓画面 M1（Apple アカウントは作りません。必要になったら hide さんが判断します）</li>
+      <li><b>利用規約</b> → 同意</li>
+      <li><b>コンピュータアカウントを作成</b>: フルネーム = 利用者の名前、アカウント名とパスワード = 岡島さんの規約どおり → 続ける</li>
+      <li><b>位置情報サービス</b>: チェックを<b>外す</b> → 続ける → <b>タイムゾーン</b>: 東京を選ぶ</li>
+      <li><b>解析</b>: チェックを外して続ける → <b>スクリーンタイム</b>: 後で設定 → <b>Siri</b>: 今は設定しない → <b>外観</b>: お好みで</li>
+      <li>デスクトップが表示されたら完了</li>
+    </ol>
+    <div class="shot">
+      <div class="win mac">
+        <div class="win-title"><span class="lights"><i></i><i></i><i></i></span>設定アシスタント</div>
+        <div class="win-body">
+          <h4 style="font-size:16px">Apple アカウントでサインイン</h4>
+          <p class="sub">iCloud、App Store、その他の Apple のサービスを利用できます。</p>
+          <div class="field">メールアドレスまたは電話番号</div>
+          <div class="links">
+            <span class="lnk">Apple アカウントを作成...</span>
+            <span class="lnk hl"><span class="call">M1</span>後で設定</span>
+          </div>
+          <div class="btnrow"><span class="btn-win sec">戻る</span><span class="btn-win">続ける</span></div>
+        </div>
+      </div>
+      <div class="cap">画面 M1: 左下の「後で設定」→ 確認が出たら「スキップ」。メールアドレスは入れない</div>
+    </div>
+    <div class="done-row"><input type="checkbox" class="done" id="done-mac1" data-step="m1"><label for="done-mac1">デスクトップが表示された</label></div>
+  </section>
+
+  <section class="step" id="mac2" data-for="mac">
+    <h2><span class="num">M2</span>社内ネットワーク用の証明書を入れる<span class="time">5 分</span></h2>
+    <p>Windows と同じ <b><code>Fortinet_CA_SSL.cer</code></b> が必要です。この時点では Safari で Web が開けない（Chatwork からダウンロードできない）ので、<b>USB メモリ</b>か、スマホから <b>AirDrop</b> でデスクトップに置いてください。</p>
+    <ol class="flow">
+      <li>デスクトップの <code>Fortinet_CA_SSL.cer</code> をダブルクリック → 「キーチェーンアクセス」が開く</li>
+      <li>追加先のキーチェーンを聞かれたら <b>システム</b> を選んで「追加」→ Mac のパスワード</li>
+      <li>キーチェーンアクセスの左で <b>システム</b> → 上のタブ <b>証明書</b> → 一覧の <b>FGT60FTK21097233</b> をダブルクリック</li>
+      <li>開いた窓の <b>「信頼」</b> の ▸ をクリックして開く → <b>「この証明書を使用するとき」を「常に信頼」</b> にする ↓画面 M2 → 窓を閉じる → Mac のパスワード</li>
+      <li>Safari で <code>google.com</code> を開いて表示されることを確認</li>
+    </ol>
+    <div class="shot">
+      <div class="win mac">
+        <div class="win-title"><span class="lights"><i></i><i></i><i></i></span>FGT60FTK21097233</div>
+        <div class="win-body">
+          <p class="sub" style="margin:0 0 8px"><b style="color:#1b1b1b">ルート認証局</b><br>有効期限: 2032 年 3 月</p>
+          <h4 style="font-size:14px">▾ 信頼</h4>
+          <div class="macrow hl"><span class="call">M2</span><span>この証明書を使用するとき:</span><span class="sel">常に信頼 ▾</span></div>
+          <div class="macrow"><span>SSL (Secure Sockets Layer):</span><span class="sel">常に信頼 ▾</span></div>
+        </div>
+      </div>
+      <div class="cap">画面 M2: 「信頼」を開いて、一番上の「この証明書を使用するとき」を「常に信頼」にする。下の行も自動で「常に信頼」になる</div>
+    </div>
+    <div class="done-row"><input type="checkbox" class="done" id="done-mac2" data-step="m2"><label for="done-mac2">Safari で Web が開いた</label></div>
+  </section>
+
+  <section class="step" id="mac3" data-for="mac">
+    <h2><span class="num">M3</span>アプリを入れる<span class="time">10 分</span></h2>
+    <div class="cards">
+      <div class="card">
+        <h3>① Google Chrome</h3>
+        <p>Safari で <code>google.com/chrome</code> を開く → 「Chrome をダウンロード」→ ダウンロードした <code>googlechrome.dmg</code> をダブルクリック → 出てきた窓で Chrome のアイコンを「アプリケーション」フォルダへドラッグ → Launchpad から Chrome を起動 →「開く」。</p>
+      </div>
+      <div class="card">
+        <h3>② Adobe Acrobat Reader</h3>
+        <p>Safari で <code>get.adobe.com/jp/reader</code> を開く → 「ダウンロード」→ <code>.dmg</code> をダブルクリック → インストーラをダブルクリック → 画面の指示どおり（Mac のパスワード）。</p>
+      </div>
+    </div>
+    <div class="note">「開発元を確認できないため開けません」と出たら: システム設定 → プライバシーとセキュリティ → 下の方の「このまま開く」。</div>
+    <div class="done-row"><input type="checkbox" class="done" id="done-mac3" data-step="m3"><label for="done-mac3">Chrome と Acrobat Reader が入った</label></div>
+  </section>
+
+  <section class="step" id="mac4" data-for="mac">
+    <h2><span class="num">M4</span>名前の設定と更新<span class="time">10 分</span></h2>
+    <ol class="flow">
+      <li><b>コンピュータ名を端末番号に</b>: システム設定 → 一般 → 共有 → 一番下の「コンピュータ名」に端末番号（例 <code>MSA-PC-082</code>）を入力</li>
+      <li><b>ソフトウェアアップデート</b>: システム設定 → 一般 → ソフトウェアアップデート → 「今すぐアップデート」→ 再起動。「最新です」になるまで繰り返す</li>
+      <li><b>FileVault（ディスクの暗号化）は触らない</b>（hide さんが別途判断）</li>
+    </ol>
+    <div class="done-row"><input type="checkbox" class="done" id="done-mac4" data-step="m4"><label for="done-mac4">名前を付けて、更新が「最新」になった</label></div>
+  </section>
+
+  <section class="step" id="mac5" data-for="mac">
+    <h2><span class="num">M5</span>端末情報を記録して連絡<span class="time">5 分</span></h2>
+    <p>Mac は CSV が自動で作られないので、画面を見て書き写します。</p>
+    <ol class="flow">
+      <li>画面左上の <b> メニュー</b> → <b>このMacについて</b></li>
+      <li><b>シリアル番号</b>・<b>macOS のバージョン</b>・<b>チップ</b>・<b>メモリ</b> をメモ（またはスマホで写真）</li>
+      <li>hide さんに Chatwork で <b>「（端末番号）MacBook キッティング完了しました」</b> ＋ シリアル番号 を送る</li>
+    </ol>
+    <p>メール・VPN・共有フォルダ・プリンタは別途設定します。</p>
+    <div class="done-row"><input type="checkbox" class="done" id="done-mac5" data-step="m5"><label for="done-mac5">シリアル番号を送って連絡した</label></div>
+  </section>
+
+  <section class="step" id="macfail" data-for="mac">
+    <h2><span class="num" style="background:var(--bad)">!</span>困ったとき</h2>
+    <div class="tablewrap">
+    <table>
+      <tr><th>状況</th><th>対処</th></tr>
+      <tr><td>Safari で「この接続はプライベートではありません」「証明書が無効」と出る</td><td>M2 の証明書が入っていないか「常に信頼」になっていない。M2 をやり直す</td></tr>
+      <tr><td>Apple アカウントの画面で「後で設定」が見当たらない</td><td>画面の左下か下の方に小さい文字で出ます。無ければ「スキップ」。それも無ければ hide さんに写真を送る</td></tr>
+      <tr><td>ダウンロードした .dmg が開けない</td><td>Finder → ダウンロード の中をダブルクリック。「開発元を確認できない」なら M3 の注意書きのとおり</td></tr>
+      <tr><td>それ以外で止まった</td><td>画面の写真を hide さんに Chatwork で送る</td></tr>
     </table>
     </div>
   </section>
@@ -547,28 +715,57 @@
 
 <script>
 (function () {
-  var KEY = 'msa-kitting-guide:v1';
-  var pc = 1;
-  try { pc = parseInt(localStorage.getItem(KEY + ':pc') || '1', 10) || 1; } catch (e) {}
+  var KEY = 'msa-kitting-guide:v2';
+  var UNITS = {
+    d1: { type: 'win-pro',  label: 'Dell ①（Windows 11 Pro）' },
+    d2: { type: 'win-pro',  label: 'Dell ②（Windows 11 Pro）' },
+    l1: { type: 'win-home', label: 'Lenovo ①（Windows 11 Home）' },
+    l2: { type: 'win-home', label: 'Lenovo ②（Windows 11 Home）' },
+    m1: { type: 'mac',      label: 'MacBook Air（macOS）' }
+  };
+  var showAll = !!window.MSA_SHOW_ALL;
+  var unit = 'd1';
+  try { var u = localStorage.getItem(KEY + ':unit'); if (u && UNITS[u]) unit = u; } catch (e) {}
 
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('input.done'));
+  function qsa(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  var boxes = qsa('input.done');
   var progEl = document.getElementById('prog');
+  var labelEl = document.getElementById('unitlabel');
 
-  function keyFor(cb) { return KEY + ':pc' + pc + ':step' + cb.getAttribute('data-step'); }
+  function isFor(el) {
+    if (showAll) return true;
+    var f = el.getAttribute('data-for');
+    if (!f) return true;
+    return f.split(/\s+/).indexOf(UNITS[unit].type) >= 0;
+  }
+  function applyVisibility() {
+    qsa('[data-for]').forEach(function (el) { el.hidden = !isFor(el); });
+  }
+  function visible(cb) {
+    var el = cb;
+    while (el && el.getAttribute) {
+      if (el.getAttribute('data-for') && !isFor(el)) return false;
+      el = el.parentElement;
+    }
+    return true;
+  }
+  function keyFor(cb) { return KEY + ':' + unit + ':' + cb.getAttribute('data-step'); }
 
   function render() {
-    var n = 0;
+    applyVisibility();
+    var n = 0, total = 0;
     boxes.forEach(function (cb) {
       var v = false;
       try { v = localStorage.getItem(keyFor(cb)) === '1'; } catch (e) {}
       cb.checked = v;
       var sec = cb.closest('section');
       if (sec) sec.classList.toggle('is-done', v);
-      if (v) n++;
+      if (visible(cb)) { total++; if (v) n++; }
     });
-    progEl.textContent = n + ' / ' + boxes.length;
-    Array.prototype.forEach.call(document.querySelectorAll('.pcbtn'), function (b) {
-      b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-pc'), 10) === pc));
+    progEl.textContent = n + ' / ' + total;
+    if (labelEl) labelEl.textContent = showAll ? '全機種（印刷用）' : UNITS[unit].label;
+    qsa('.pcbtn').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-unit') === unit));
     });
   }
 
@@ -579,15 +776,16 @@
     });
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll('.pcbtn'), function (b) {
+  qsa('.pcbtn').forEach(function (b) {
     b.addEventListener('click', function () {
-      pc = parseInt(b.getAttribute('data-pc'), 10) || 1;
-      try { localStorage.setItem(KEY + ':pc', String(pc)); } catch (e) {}
+      var u2 = b.getAttribute('data-unit');
+      if (UNITS[u2]) unit = u2;
+      try { localStorage.setItem(KEY + ':unit', unit); } catch (e) {}
       render();
     });
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll('button.copy'), function (btn) {
+  qsa('button.copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var src = document.getElementById(btn.getAttribute('data-copy'));
       var text = src ? src.textContent : '';

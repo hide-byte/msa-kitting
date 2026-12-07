@@ -83,7 +83,10 @@ $defaultRemoveList = @(
     # Dell 製（販促・配信系のみ。SupportAssist / Command Update は保守用に残す）
     'DellInc.DellDigitalDelivery',
     'DellInc.PartnerPromo',
-    'DellInc.DellCustomerConnect'
+    'DellInc.DellCustomerConnect',
+    # Lenovo 製（販促・アカウント誘導系のみ。Lenovo Vantage は更新ツールとして残す。無ければ無視される）
+    'LenovoCorporation.LenovoWelcome',
+    'LenovoCorporation.LenovoID'
 )
 
 # McAfee 等、Appx ではない Win32 アプリを winget で削除試行する名前リスト（部分一致）

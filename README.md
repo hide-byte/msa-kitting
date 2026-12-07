@@ -23,10 +23,14 @@ MSA（株式会社マルチサービスエージェント）の新規 Windows PC
 - 社内ファイルサーバ（Share200xxx）マウント
 - 複合機ドライバ自動導入
 
+🖥 対応機種
+- Windows 11 Pro（Dell）／ Windows 11 Home（Lenovo IdeaPad）: 同じ 1 行コマンド。OOBE のローカルアカウント作成だけ手順が違う（ガイド参照）。`apps.json` の `only_manufacturer` で Dell Command Update は Dell のみインストール
+- MacBook Air（macOS）: 自動化なし。ガイドの「MacBook」タブの手順書で対応
+
 ❌ 含まないもの
 - Office 本体（ODT 経由のため別 module で対応予定）
 - ドメイン参加（キヤノネット運用のためワークグループ前提）
-- macOS / Linux 対応
+- macOS の自動化スクリプト／Linux
 
 ## 使い方（社員向け簡易版）
 

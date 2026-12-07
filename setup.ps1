@@ -117,8 +117,17 @@ try {
     Write-Host '  ✅ キッティング Phase 1 完了' -ForegroundColor Green
     Write-Host '════════════════════════════════════════════' -ForegroundColor Green
     Write-Host ''
+    $mfr = ''
+    try { $mfr = (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).Manufacturer } catch { }
+    $updaterLine = if ($mfr -like '*Dell*') {
+        '  1. スタートメニューから「Dell Command | Update」を開き、「確認」→ 更新をすべて適用（ドライバ更新）'
+    } elseif ($mfr -like '*Lenovo*') {
+        '  1. スタートメニューから「Lenovo Vantage」を開き、デバイス → システム更新 → 更新の確認 → すべてインストール（ドライバ更新）'
+    } else {
+        '  1. メーカーの更新ツール（Dell: Dell Command | Update ／ Lenovo: Lenovo Vantage）でドライバを更新'
+    }
     Write-Host '残りの手作業（このあと行ってください）:' -ForegroundColor Yellow
-    Write-Host '  1. スタートメニューから「Dell Command | Update」を開き、「確認」→ 更新をすべて適用（ドライバ更新）' -ForegroundColor Yellow
+    Write-Host $updaterLine -ForegroundColor Yellow
     Write-Host '  2. 上の画面に「McAfee が残っています」と出ていたら、設定 → アプリ → インストールされているアプリ から McAfee を削除' -ForegroundColor Yellow
     Write-Host '  3. 設定 → Windows Update → 更新プログラムのチェック → すべて適用して再起動' -ForegroundColor Yellow
     Write-Host ''

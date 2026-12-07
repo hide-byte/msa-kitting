@@ -73,12 +73,22 @@ if ($apps.Count -eq 0) {
 
 Write-Host "対象アプリ数: $($apps.Count)"
 
+# メーカー判定（apps.json の only_manufacturer 用。Dell Command Update を Lenovo に入れない等）
+$manufacturer = ''
+try { $manufacturer = (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).Manufacturer } catch { }
+Write-Host "メーカー: $manufacturer" -ForegroundColor Gray
+
 $failed = @()
 foreach ($app in $apps) {
     $id = $app.id
     $name = $app.name
     Write-Host ''
     Write-Host "→ $name ($id)" -ForegroundColor White
+
+    if ($app.only_manufacturer -and ($manufacturer -notlike "*$($app.only_manufacturer)*")) {
+        Write-Host "  [SKIP] このメーカーの PC では不要（対象: $($app.only_manufacturer)）" -ForegroundColor Gray
+        continue
+    }
 
     if (Test-AppInstalled -Id $id) {
         Write-Host '  [SKIP] 既にインストール済' -ForegroundColor Gray
