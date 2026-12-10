@@ -1,18 +1,52 @@
 {
-  "_comment": "winget で一括インストールするアプリリスト。required=true で必須扱い、失敗時 setup.ps1 が abort する。Office 本体は ODT 経由のため別 module で対応予定（Phase 1.5）。",
-  "_how_to_find_id": "新しいアプリを追加する時は 'winget search <キーワード>' で正式 ID を調べてから記載",
+  "_comment": "一括インストールするアプリ。id=winget ID（省略可）。winget で入らなければ direct（メーカー公式の直接ダウンロード）で再試行。それでも入らなければ required=true は失敗扱い、false は完了画面に manual の手順を表示する。Office 本体は Phase 1.5。",
+  "_how_to_find_id": "新しいアプリを追加する時は 'winget search <キーワード>' で正式 ID を調べる。winget に無いものは direct.url にメーカー配布 URL を書く",
   "apps": [
     {
       "id": "Google.Chrome",
       "name": "Google Chrome",
-      "required": true,
-      "note": "全社員必須のブラウザ"
+      "required": false,
+      "detect_paths": [
+        "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+        "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"
+      ],
+      "direct": {
+        "type": "msi",
+        "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi"
+      },
+      "manual": "Edge で https://www.google.com/chrome/ を開き「Chrome をダウンロード」→ ダウンロードしたファイルを開いて画面の指示どおり",
+      "note": "winget はハッシュ不一致で失敗しやすい（Google が同じ URL のファイルを差し替えるため）。法人向け MSI に直接切り替える"
     },
     {
       "id": "Adobe.Acrobat.Reader.64-bit",
       "name": "Adobe Acrobat Reader (64-bit)",
       "required": true,
       "note": "PDF 表示（無料版）"
+    },
+    {
+      "id": "Box.BoxTools",
+      "name": "Box Tools",
+      "required": false,
+      "direct": {
+        "type": "msi",
+        "url": "https://e3.boxcdn.net/box-installers/boxedit/win/currentrelease/BoxToolsInstaller-AdminInstall.msi"
+      },
+      "manual": "Edge で https://www.box.com/ja-jp/resources/downloads を開き「Box Tools」の Windows 版をダウンロード → 実行",
+      "note": "Box のファイルをデスクトップアプリで直接編集するためのツール"
+    },
+    {
+      "name": "Chatwork（デスクトップ版）",
+      "required": false,
+      "detect_paths": [
+        "%LOCALAPPDATA%\\chatwork"
+      ],
+      "direct": {
+        "type": "zip-exe",
+        "url": "https://desktop-app.chatwork.com/installer/Chatwork-x64-setup.zip",
+        "args": "--silent"
+      },
+      "manual": "Edge で https://go.chatwork.com/ja/download/ を開き Windows 版をダウンロード → zip を開いて中の Chatwork-x64-setup.exe を実行",
+      "note": "winget に無いため公式配布 zip を直接使う。Squirrel 形式でログイン中ユーザーにインストールされる"
     },
     {
       "id": "Microsoft.PowerToys",
@@ -33,11 +67,20 @@
       "note": "動画再生（社内動画教材等で使用）"
     },
     {
+      "id": "Microsoft.DotNet.DesktopRuntime.10",
+      "name": ".NET デスクトップ ランタイム 10（Dell Command Update の前提）",
+      "required": false,
+      "only_manufacturer": "Dell",
+      "manual": "Dell Command Update が入らなかった場合だけ必要。https://dotnet.microsoft.com/ja-jp/download/dotnet/10.0 から「.NET デスクトップ ランタイム」Windows x64 を入れる",
+      "note": "Dell.CommandUpdate の winget 依存。依存の自動解決が失敗した（0x8A150110）ので先に明示的に入れる"
+    },
+    {
       "id": "Dell.CommandUpdate",
       "name": "Dell Command | Update",
       "required": false,
       "only_manufacturer": "Dell",
-      "note": "Dell 公式のドライバ・BIOS 更新ツール。Dell 以外の PC では winget が失敗するが必須ではないので続行する。インストール後にスタートメニューから開いて「確認」→ 更新適用"
+      "manual": "Edge で「Dell Command Update」と検索し、Dell 公式サイトから Windows 版をダウンロードして実行",
+      "note": "Dell 公式のドライバ・BIOS 更新ツール。インストール後にスタートメニューから開いて「確認」→ 更新適用"
     }
   ]
 }

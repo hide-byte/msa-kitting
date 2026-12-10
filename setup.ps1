@@ -93,11 +93,42 @@ try {
     $modulesDir = Join-Path $RepoRoot 'modules'
     $configDir = Join-Path $RepoRoot 'config'
 
+    $global:MSA_KITTING_MANUAL = @()
+
     # Step 1: 端末資産登録（対話）— 最初に聞いて、あとは席を離れても進むようにする
     Invoke-Module -Name '端末資産登録' `
         -SkipKey 'Register-Asset' `
         -Path (Join-Path $modulesDir 'Register-Asset.ps1') `
         -ModuleArgs @{ OutputDir = $logDir }
+
+    # Step 1-b: プリンターを設定する拠点（ここで聞き、インストールはアプリのあと）
+    $printerSites = @()
+    if ($script:SkipList -notcontains 'Install-Printers') {
+        $siteAnswer = $env:MSA_KITTING_SITE
+        if (-not $siteAnswer) {
+            Write-Step 'プリンターを設定する拠点'
+            Write-Host '  1 = 本社（Canon 複合機・FAX）' -ForegroundColor White
+            Write-Host '  2 = 加検（Brother MFC-J7210CDW）' -ForegroundColor White
+            Write-Host '  3 = 本社と加検の両方' -ForegroundColor White
+            Write-Host '  0 = 設定しない' -ForegroundColor White
+            while ($true) {
+                $siteAnswer = (Read-Host '  番号を入力して Enter').Trim()
+                if ($siteAnswer -match '^[0-3０-３]$') { break }
+                Write-Host '  ※ 0〜3 の数字を入力してください' -ForegroundColor Yellow
+            }
+        }
+        $siteAnswer = $siteAnswer -replace '０','0' -replace '１','1' -replace '２','2' -replace '３','3'
+        switch ($siteAnswer) {
+            '1' { $printerSites = @('honsha') }
+            '2' { $printerSites = @('kaken') }
+            '3' { $printerSites = @('honsha', 'kaken') }
+            default { $printerSites = @() }
+        }
+        Write-Host "  選択: $(if ($printerSites.Count) { $printerSites -join ', ' } else { '設定しない' })" -ForegroundColor Gray
+        if ($printerSites.Count) {
+            Write-Host '  ※ アプリのインストール（5〜30 分）が終わると、プリンターの画面操作をお願いする画面が出ます' -ForegroundColor Yellow
+        }
+    }
 
     # Step 2: Windows 既定設定（＋Dell 不要ソフト削除）
     Invoke-Module -Name 'Windows 既定設定' `
@@ -110,6 +141,12 @@ try {
         -SkipKey 'Install-Apps' `
         -Path (Join-Path $modulesDir 'Install-Apps.ps1') `
         -ModuleArgs @{ ConfigPath = (Join-Path $configDir 'apps.json') }
+
+    # Step 4: プリンター／FAX ドライバー（画面操作あり）
+    Invoke-Module -Name 'プリンター／FAX ドライバー' `
+        -SkipKey 'Install-Printers' `
+        -Path (Join-Path $modulesDir 'Install-Printers.ps1') `
+        -ModuleArgs @{ ConfigPath = (Join-Path $configDir 'printers.json'); Sites = $printerSites }
 
     # 完了サマリ
     Write-Host ''
@@ -130,12 +167,17 @@ try {
     Write-Host $updaterLine -ForegroundColor Yellow
     Write-Host '  2. 上の画面に「McAfee が残っています」と出ていたら、設定 → アプリ → インストールされているアプリ から McAfee を削除' -ForegroundColor Yellow
     Write-Host '  3. 設定 → Windows Update → 更新プログラムのチェック → すべて適用して再起動' -ForegroundColor Yellow
+    $manual = @($global:MSA_KITTING_MANUAL)
+    if ($manual.Count -gt 0) {
+        Write-Host ''
+        Write-Host '自動で入らなかったもの（手動でお願いします）:' -ForegroundColor Yellow
+        $n = 3
+        foreach ($m in $manual) { $n++; Write-Host "  $n. $m" -ForegroundColor Yellow }
+    }
     Write-Host ''
     Write-Host 'その後、hide さん or 岡島さんに依頼する項目:' -ForegroundColor Yellow
     Write-Host '  - Outlook（メール）の設定' -ForegroundColor Yellow
-    Write-Host '  - FortiClient VPN の設定' -ForegroundColor Yellow
     Write-Host '  - 共有フォルダの接続' -ForegroundColor Yellow
-    Write-Host '  - 複合機（プリンタ）の登録' -ForegroundColor Yellow
     Write-Host ''
     Write-Host "ログ全文: $logPath" -ForegroundColor Gray
     Write-Host 'RESULT: SUCCESS' -ForegroundColor Green

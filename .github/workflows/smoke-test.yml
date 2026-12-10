@@ -102,13 +102,32 @@ jobs:
           $null = [scriptblock]::Create($code)
           Write-Host "OK: bootstrap.ps1 parses as an iex string (first char U+$([int][char]$code[0]))"
 
+      # メーカーの直接ダウンロード URL（版が上がると消える）が生きているか毎回確認する
+      - name: Direct download URLs are reachable (apps.json direct / printers.json)
+        shell: pwsh
+        run: |
+          $urls = @()
+          $urls += (Get-Content ./config/apps.json -Raw | ConvertFrom-Json).apps | Where-Object { $_.direct } | ForEach-Object { $_.direct.url }
+          $p = Get-Content ./config/printers.json -Raw | ConvertFrom-Json
+          foreach ($s in $p.sites.PSObject.Properties) { $urls += $s.Value.drivers | ForEach-Object { $_.url } }
+          $bad = 0
+          foreach ($u in $urls) {
+            try {
+              $r = Invoke-WebRequest -Uri $u -Method Head -MaximumRedirection 5 -ErrorAction Stop
+              Write-Host "✅ $($r.StatusCode) $u"
+            } catch {
+              Write-Host "❌ $u : $_" -ForegroundColor Red; $bad++
+            }
+          }
+          if ($bad -gt 0) { exit 1 }
+
       # ── 本番と同じ 1 行: irm <raw url> | iex を Windows PowerShell 5.1 で実行 ──
       # raw URL は commit SHA 付きにして CDN キャッシュの影響を受けないようにする
       - name: Run the production one-liner (irm | iex) under Windows PowerShell 5.1
         if: steps.env.outputs.winget_available == 'true'
         shell: powershell
         run: |
-          $env:MSA_KITTING_SKIP = 'Register-Asset'
+          $env:MSA_KITTING_SKIP = 'Register-Asset,Install-Printers'
           $url = "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/bootstrap.ps1"
           Write-Host "irm $url | iex"
           Set-ExecutionPolicy Bypass -Scope Process -Force; irm $url | iex
@@ -136,6 +155,12 @@ jobs:
             Write-Host $content
             exit 1
           }
+          # 自動で入らず手動案内に回ったアプリが無いか（Chrome/Box Tools/Chatwork の直接ダウンロード経路の回帰検知）
+          if ($content -match '\[手動対応\]') {
+            Write-Host "❌ 手動対応に回ったアプリがある:" -ForegroundColor Red
+            ($content -split "`n" | Select-String '\[手動対応\]') | ForEach-Object { Write-Host $_ }
+            exit 1
+          }
           # 日本語が文字化けせずにログへ出ているか（BOM/エンコーディング回帰検知）
           if ($content -match 'キッティング') {
             Write-Host "✅ 日本語がログ内で正しく保持されている" -ForegroundColor Green
@@ -150,7 +175,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          $apps = (Get-Content ./config/apps.json -Raw | ConvertFrom-Json).apps
+          $apps = (Get-Content ./config/apps.json -Raw | ConvertFrom-Json).apps | Where-Object { $_.id }
           foreach ($a in $apps) {
             Write-Host "--- $($a.id) (required=$($a.required)) ---"
             try { winget list --id $a.id --exact --accept-source-agreements 2>&1 | Out-Host } catch { Write-Host "(not installed or query failed)" }

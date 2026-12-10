@@ -196,12 +196,13 @@
     <a data-for="win-pro win-home" href="#step2">2. ターミナルを開く</a>
     <a data-for="win-pro win-home" href="#step3">3. コマンドを貼る</a>
     <a data-for="win-pro win-home" href="#step4">4. 入力</a>
+    <a data-for="win-pro win-home" href="#step4b">4b. プリンター</a>
     <a data-for="win-pro win-home" href="#step5">5. 完了確認</a>
     <a data-for="win-pro win-home" href="#step6">6. 仕上げ</a>
     <a data-for="win-pro win-home" href="#step7">7. 台帳</a>
     <a data-for="win-pro win-home" href="#fail">失敗したとき</a>
     <a data-for="mac" href="#mac1">M1. 初期設定</a>
-    <a data-for="mac" href="#mac2">M2. 証明書</a>
+    <a data-for="mac" href="#mac2">M2. Web 確認</a>
     <a data-for="mac" href="#mac3">M3. アプリ</a>
     <a data-for="mac" href="#mac4">M4. 設定と更新</a>
     <a data-for="mac" href="#mac5">M5. 連絡</a>
@@ -217,7 +218,8 @@
       <tr><td>端末番号（例: <code>MSA-PC-078</code>）</td><td>hide さんから受け取る（5 台分。どの番号をどの機種に使うかも指定あり）</td></tr>
       <tr><td>利用者の名前</td><td>その PC を使う人</td></tr>
       <tr><td>社内 Wi-Fi の名前（SSID）とパスワード</td><td>岡島さん</td></tr>
-      <tr><td><code>Fortinet_CA_SSL.cer</code>（社内ネットワーク用の証明書ファイル）</td><td>hide さんから Chatwork で受け取る。Windows: 新しい PC のデスクトップに保存／Mac: USB メモリか AirDrop で運ぶ（M2 参照）</td></tr>
+      <tr><td>その PC を置く拠点（本社／加検）</td><td>プリンターの設定に使う。hide さんの指定どおり</td></tr>
+      <tr><td><code>Fortinet_CA_SSL.cer</code>（社内ネットワーク用の証明書ファイル）</td><td><b>通常は不要</b>（社内ネットワークから FortiGate を外したため）。Edge で Web が開かない時だけ hide さんから受け取る</td></tr>
       <tr data-for="win-pro win-home"><td>ローカルアカウント名とパスワード</td><td>岡島さんの規約どおり</td></tr>
       <tr data-for="mac"><td>Mac のアカウント名とパスワード</td><td>岡島さんの規約どおり（Windows と同じ規約）</td></tr>
       <tr data-for="win-home"><td>（予備）Microsoft アカウント</td><td>Lenovo で「方法 A」が効かなかったときだけ、hide さんに連絡して受け取る</td></tr>
@@ -337,8 +339,12 @@
       <li>壁紙（デスクトップ）が出たら完了</li>
     </ol>
 
-    <h3>1-b. 社内ネットワーク用の証明書を入れる（必須）</h3>
-    <p>社内 Wi-Fi は通信を検査するしくみ（FortiGate）が入っているため、hide さんから渡される <b><code>Fortinet_CA_SSL.cer</code></b> を入れないと Edge で Web が開かず、この先のダウンロードも失敗します。デスクトップに保存してから、次の順にクリックします。</p>
+    <h3>1-b. Edge で Web が開くか確認</h3>
+    <p>Edge を開いて <code>google.com</code> が表示されれば OK、<a href="#step2">ステップ 2</a> へ進んでください。社内ネットワークから FortiGate を外したので、<b>通常は証明書のインストールは不要</b>です。</p>
+    <details>
+    <summary>Web が開かない・「この接続ではプライバシーが保護されません」と出るとき（証明書を入れる）</summary>
+    <div>
+    <p>hide さんから <b><code>Fortinet_CA_SSL.cer</code></b> を受け取り、デスクトップに保存してから、次の順にクリックします。</p>
     <ol class="flow">
       <li>ファイルをダブルクリック → 「証明書のインストール...」</li>
       <li>保存場所: <b>ローカル コンピューター</b> → 次へ →（許可の確認が出たら「はい」）</li>
@@ -358,7 +364,9 @@
       </div>
       <div class="cap">画面 1b: 「信頼されたルート証明機関」を選ぶのがポイント。証明書の名前は FGT60FTK21097233 と表示されます</div>
     </div>
-    <div class="done-row"><input type="checkbox" class="done" id="done-step1" data-step="1"><label for="done-step1">デスクトップが表示され、証明書を入れて Edge で Web が開いた</label></div>
+    </div>
+    </details>
+    <div class="done-row"><input type="checkbox" class="done" id="done-step1" data-step="1"><label for="done-step1">デスクトップが表示され、Edge で Web が開いた</label></div>
   </section>
 
   <!-- 2 -->
@@ -446,7 +454,7 @@
   <!-- 4 -->
   <section class="step" id="step4" data-for="win-pro win-home">
     <h2><span class="num">4</span>聞かれたら入力<span class="time">2 分</span></h2>
-    <p>コマンドを貼った直後に、4 つ聞かれます。入力して <kbd>Enter</kbd>。分からない項目は何も打たずに <kbd>Enter</kbd> で飛ばせます。4 つ答えると Windows の設定とアプリのインストールが自動で流れます（5〜30 分、席を離れて OK）。</p>
+    <p>コマンドを貼った直後に、端末情報 4 つと<b>プリンターの拠点</b>を聞かれます。入力して <kbd>Enter</kbd>。分からない項目は何も打たずに <kbd>Enter</kbd> で飛ばせます（拠点は番号必須）。答え終わると Windows の設定とアプリのインストールが自動で流れます（5〜30 分、席を離れて OK）。</p>
     <div class="tablewrap">
     <table>
       <tr><th>聞かれること</th><th>入力例</th><th>メモ</th></tr>
@@ -454,6 +462,7 @@
       <tr><td>利用者名</td><td><code>三浦 英直</code></td><td>この PC を使う人（必須）</td></tr>
       <tr><td>部署</td><td><code>営業部</code></td><td>分からなければ Enter</td></tr>
       <tr><td>設置場所</td><td><code>本社2F</code></td><td>分からなければ Enter</td></tr>
+      <tr><td>プリンターを設定する拠点</td><td><code>1</code></td><td>1 = 本社（Canon 複合機・FAX）／2 = 加検（Brother）／3 = 両方／0 = 設定しない</td></tr>
     </table>
     </div>
     <div class="shot">
@@ -466,16 +475,51 @@
 端末番号 (例: MSA-PC-042): <span class="w">MSA-PC-078</span><span class="cur"> </span>
 利用者名 (例: 三浦 英直):
 部署 (空欄可):
-設置場所 (空欄可、例: 本社2F): </div>
-      <div class="cap">画面 G: 1 行ずつ聞かれる。入力して Enter で次の質問へ</div>
+設置場所 (空欄可、例: 本社2F):
+
+<span class="c">▶ プリンターを設定する拠点</span>
+<span class="d">────────────────────────────────────────────</span>
+  1 = 本社（Canon 複合機・FAX）
+  2 = 加検（Brother MFC-J7210CDW）
+  3 = 本社と加検の両方
+  0 = 設定しない
+  番号を入力して Enter: <span class="w">1</span><span class="cur"> </span></div>
+      <div class="cap">画面 G: 1 行ずつ聞かれる。入力して Enter で次の質問へ。最後に拠点の番号</div>
     </div>
-    <div class="done-row"><input type="checkbox" class="done" id="done-step4" data-step="4"><label for="done-step4">4 つ入力した</label></div>
+    <div class="done-row"><input type="checkbox" class="done" id="done-step4" data-step="4"><label for="done-step4">端末情報と拠点を入力した</label></div>
+  </section>
+
+  <!-- 4-b printers -->
+  <section class="step" id="step4b" data-for="win-pro win-home">
+    <h2><span class="num">4b</span>プリンターの画面操作<span class="time">10〜15 分</span></h2>
+    <p>アプリのインストールが終わると、水色の枠で <b>「ここから画面の操作が必要です（プリンターの設定）」</b> と出て、メーカーのインストーラが 1 つずつ開きます（拠点で「0」を選んだ場合は出ません）。開いた画面の指示に従ってクリックし、<b>終わったら黒い画面に戻って Enter</b>。</p>
+    <div class="tablewrap">
+    <table>
+      <tr><th>拠点</th><th>開くインストーラ</th><th>やること</th></tr>
+      <tr><td>本社</td><td>Canon Generic Plus LIPSLX（プリンター）</td><td>ファイルが展開されたあとインストーラが開く → 使用許諾に同意 → プリンターの検索で<b>本社の Canon 複合機</b>を選ぶ → インストール</td></tr>
+      <tr><td>本社</td><td>Canon Generic Fax（FAX）</td><td>同じ流れで本社の Canon 複合機を選ぶ</td></tr>
+      <tr><td>加検</td><td>Brother EasySetup</td><td>言語「日本語」→ 接続方法は<b>無線 LAN／有線 LAN（ネットワーク）</b> → 見つかった <b>MFC-J7210CDW</b> を選んでインストール</td></tr>
+    </table>
+    </div>
+    <div class="shot">
+      <div class="term"><span class="c">════════════════════════════════════════════
+  ここから画面の操作が必要です（プリンターの設定）
+════════════════════════════════════════════</span>
+<span class="c">  プリンター／FAX のインストーラを 2 つ順番に開きます。</span>
+
+[1/2] Canon Generic Plus LIPSLX プリンタードライバー Ver.3.50（64bit）（本社）
+<span class="y">  やること: ファイルが展開されたあとインストーラが開く → 使用許諾に同意 → …</span>
+  インストールが終わったら Enter（うまくいかなかった場合は n を入力して Enter）: <span class="cur"> </span></div>
+      <div class="cap">画面 G2: インストーラの作業が終わってから Enter。プリンターが一覧に出てこない・途中で失敗した時は「n」→ Enter（最後の画面に記録され、hide さんが対応）</div>
+    </div>
+    <div class="note">プリンターの電源が入っていて、PC と同じ社内ネットワークにつながっている必要があります。一覧に出てこない時は無理に進めず「n」で OK です。</div>
+    <div class="done-row"><input type="checkbox" class="done" id="done-step4b" data-step="4b"><label for="done-step4b">プリンターの設定が終わった（または n で記録した）</label></div>
   </section>
 
   <!-- 5 -->
   <section class="step" id="step5" data-for="win-pro win-home">
     <h2><span class="num">5</span>完了画面を確認<span class="time">1 分</span></h2>
-    <p>最後に <b>緑の枠で「キッティング Phase 1 完了」</b> と出れば成功です。そのすぐ下に「残りの手作業」が 3 つ表示されます（次のステップ）。</p>
+    <p>最後に <b>緑の枠で「キッティング Phase 1 完了」</b> と出れば成功です。そのすぐ下に「残りの手作業」が表示されます（次のステップ）。Chrome などが自動で入らなかった場合は、その下に<b>「自動で入らなかったもの」</b>として手順が出ます。</p>
     <div class="shot">
       <div class="term"><span class="g">[OK] アプリ一括インストール (winget) 完了</span>
 
@@ -487,6 +531,9 @@
   1. スタートメニューから「Dell Command | Update」を開き、「確認」→ 更新をすべて適用（ドライバ更新）
   2. 上の画面に「McAfee が残っています」と出ていたら、設定 → アプリ → インストールされているアプリ から McAfee を削除
   3. 設定 → Windows Update → 更新プログラムのチェック → すべて適用して再起動</span>
+
+<span class="y">自動で入らなかったもの（手動でお願いします）:
+  4. Google Chrome: Edge で https://www.google.com/chrome/ を開き「Chrome をダウンロード」→ …</span>
 
 <span class="g">RESULT: SUCCESS</span></div>
       <div class="cap">画面 H: 緑の枠と「RESULT: SUCCESS」が出れば OK（Lenovo では 1 行目が「Lenovo Vantage」になります）。赤い枠が出たら「失敗したとき」へ</div>
@@ -514,7 +561,12 @@
         <h3>③ Windows Update</h3>
         <p>設定 → Windows Update → <b>更新プログラムのチェック</b> → すべて入れて再起動。「最新の状態です」になるまで 2〜3 回繰り返す。</p>
       </div>
+      <div class="card">
+        <h3>④ Chrome が入っていなければ</h3>
+        <p>画面 H に「自動で入らなかったもの」として Chrome が出た場合だけ。Edge で <code>google.com/chrome</code> を開く → <b>Chrome をダウンロード</b> → 右上のダウンロード一覧からファイルを開く → 画面の指示どおり（数分で完了）。</p>
+      </div>
     </div>
+    <p class="small muted">Chatwork・Box Tools も同じように「自動で入らなかったもの」に出た時だけ、書いてある URL から手動で入れてください。Chatwork はログインが必要なので、使う人に初回ログインしてもらってください。</p>
     <div class="shot">
       <div class="win">
         <div class="win-title">設定<span class="ctl">—☐✕</span></div>
@@ -632,8 +684,9 @@
   </section>
 
   <section class="step" id="mac2" data-for="mac">
-    <h2><span class="num">M2</span>社内ネットワーク用の証明書を入れる<span class="time">5 分</span></h2>
-    <p>Windows と同じ <b><code>Fortinet_CA_SSL.cer</code></b> が必要です。この時点では Safari で Web が開けない（Chatwork からダウンロードできない）ので、<b>USB メモリ</b>か、スマホから <b>AirDrop</b> でデスクトップに置いてください。</p>
+    <h2><span class="num">M2</span>Safari で Web が開くか確認<span class="time">1 分</span></h2>
+    <p>Safari で <code>google.com</code> が表示されれば OK、M3 へ進んでください（FortiGate を外したので<b>通常は証明書は不要</b>）。表示されない・「この接続はプライベートではありません」と出る時だけ、以下で証明書を入れます。</p>
+    <p class="small muted">証明書を入れる場合: hide さんから <code>Fortinet_CA_SSL.cer</code> を受け取り、<b>USB メモリ</b>か、スマホから <b>AirDrop</b> でデスクトップに置いてから次の手順。</p>
     <ol class="flow">
       <li>デスクトップの <code>Fortinet_CA_SSL.cer</code> をダブルクリック → 「キーチェーンアクセス」が開く</li>
       <li>追加先のキーチェーンを聞かれたら <b>システム</b> を選んで「追加」→ Mac のパスワード</li>
@@ -658,6 +711,7 @@
 
   <section class="step" id="mac3" data-for="mac">
     <h2><span class="num">M3</span>アプリを入れる<span class="time">10 分</span></h2>
+    <p class="small muted">Mac のプリンター（本社 Canon／加検 Brother）は機種ごとに方法が違うので、今回は hide さんが別途設定します。</p>
     <div class="cards">
       <div class="card">
         <h3>① Google Chrome</h3>
@@ -667,9 +721,17 @@
         <h3>② Adobe Acrobat Reader</h3>
         <p>Safari で <code>get.adobe.com/jp/reader</code> を開く → 「ダウンロード」→ <code>.dmg</code> をダブルクリック → インストーラをダブルクリック → 画面の指示どおり（Mac のパスワード）。</p>
       </div>
+      <div class="card">
+        <h3>③ Chatwork</h3>
+        <p>App Store で「Chatwork」を検索 → 入手。Apple アカウントが無い場合は Safari で <code>go.chatwork.com/ja/download</code> → Mac 版をダウンロード → <code>.dmg</code> を開いてアプリケーションへドラッグ。</p>
+      </div>
+      <div class="card">
+        <h3>④ Box Tools</h3>
+        <p>Safari で <code>box.com/ja-jp/resources/downloads</code> → 「Box Tools」の Mac 版をダウンロード → 開いて画面の指示どおり。</p>
+      </div>
     </div>
     <div class="note">「開発元を確認できないため開けません」と出たら: システム設定 → プライバシーとセキュリティ → 下の方の「このまま開く」。</div>
-    <div class="done-row"><input type="checkbox" class="done" id="done-mac3" data-step="m3"><label for="done-mac3">Chrome と Acrobat Reader が入った</label></div>
+    <div class="done-row"><input type="checkbox" class="done" id="done-mac3" data-step="m3"><label for="done-mac3">Chrome・Acrobat Reader・Chatwork・Box Tools が入った</label></div>
   </section>
 
   <section class="step" id="mac4" data-for="mac">

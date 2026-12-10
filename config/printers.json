@@ -1,0 +1,33 @@
+{
+  "_comment": "拠点ごとのプリンター／FAX ドライバー。setup.ps1 の最初に拠点を選ぶと、アプリのインストールのあとにダウンロードしてインストーラを順に起動する（メーカーのインストーラは自動化できないので、画面の案内に従ってクリックする）。URL はメーカーのダウンロードページから取った直接リンクで、版が上がると変わる。CI が毎回存在確認する。",
+  "sites": {
+    "honsha": {
+      "label": "本社",
+      "drivers": [
+        {
+          "name": "Canon Generic Plus LIPSLX プリンタードライバー Ver.3.50（64bit）",
+          "url": "https://gdlp01.c-wss.com/gds/8/0100013088/01/wingpluslipslxv350x6400.exe",
+          "page": "https://canon.jp/support/software/os/select/ir/wingpluslipslxv350x6400-1?pr=4597&os=159",
+          "howto": "ファイルが展開されたあとインストーラが開く → 使用許諾に同意 → プリンターの検索で本社の Canon 複合機を選ぶ → インストール"
+        },
+        {
+          "name": "Canon Generic Fax ドライバー Ver.10.70（64bit）",
+          "url": "https://gdlp01.c-wss.com/gds/5/0100012165/06/wingfaxv1070x6400.exe",
+          "page": "https://canon.jp/support/software/os/select/ir/wingfaxv1070x6400?pr=4597&os=159",
+          "howto": "ファイルが展開されたあとインストーラが開く → 使用許諾に同意 → 本社の Canon 複合機を選ぶ → インストール"
+        }
+      ]
+    },
+    "kaken": {
+      "label": "加検",
+      "drivers": [
+        {
+          "name": "Brother MFC-J7210CDW EasySetup（Windows 11）",
+          "url": "https://download.brother.com/welcome/dlf105130/EasySetup_2_9_3_0.exe",
+          "page": "https://support.brother.co.jp/j/b/downloadlist.aspx?c=jp&lang=ja&prod=mfcj7210cdw&os=10068",
+          "howto": "言語で「日本語」→ 画面の指示に従い、接続方法は「無線 LAN／有線 LAN（ネットワーク）」→ 見つかった MFC-J7210CDW を選んでインストール"
+        }
+      ]
+    }
+  }
+}
